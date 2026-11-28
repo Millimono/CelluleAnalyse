@@ -19,7 +19,7 @@ export default function Header() {
           </svg>
         </div>
         <span className={styles.title}>CelluleAnalyse</span>
-        <span className={styles.version}>v0.1.0</span>
+        <span className={styles.version}>v0.3.0</span>
       </div>
 
       {/* Actions */}

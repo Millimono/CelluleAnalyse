@@ -72,7 +72,7 @@ echo Lancement en cours...
 echo.
 
 docker-compose down
-docker-compose up -d
+docker-compose up -d --build
 
 timeout /t 5 /nobreak > nul
 
