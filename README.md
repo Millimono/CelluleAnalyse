@@ -109,8 +109,8 @@ The application is available as pre-built Docker images:
 
 | Image | Link |
 |-------|------|
-| Backend (FastAPI) | [`smill/celluleanalyse-backend:v0.2.0`](https://hub.docker.com/r/smill/celluleanalyse-backend) |
-| Frontend (React/Nginx) | [`smill/celluleanalyse-frontend:v0.2.0`](https://hub.docker.com/r/smill/celluleanalyse-frontend) |
+| Backend (FastAPI) | [`smill/celluleanalyse-backend:v0.3.0`](https://hub.docker.com/r/smill/celluleanalyse-backend) |
+| Frontend (React/Nginx) | [`smill/celluleanalyse-frontend:v0.3.0`](https://hub.docker.com/r/smill/celluleanalyse-frontend) |
 
 Pull manually if needed:
 ```bash
