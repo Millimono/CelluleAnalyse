@@ -1,6 +1,20 @@
 # Changelog
 All notable changes to CelluleAnalyse are documented here.
 
+## [0.3.0] — 2026-11-28
+
+### Added
+- Manual correction of nucleus classification (click on image or table), single and group analysis
+- Automatic per-image JSON storage linked to the source file, with correction history
+- Reload of saved results without re-running detection
+- CSV export of nuclei and spindle measurements
+- WT vs KO statistical comparison (Mann-Whitney, t-test)
+- Group (batch) analysis
+
+### Changed
+- Same analysis parameters in single and group analysis
+
+
 ## [0.2.0] — 2026-07-22
 
 ### Added
@@ -51,6 +65,10 @@ All notable changes to CelluleAnalyse are documented here.
 - Z-projection module (max/mean/sum)
 
 ## [Unreleased]
+- Report generation for the WT vs KO comparison
+- Export results to Excel
+- Validation script (precision, recall, F1) from manually corrected results
+- Meiotic spindle module for mouse oocytes
 
 ### Planned
 - Cellpose ML nucleus detection

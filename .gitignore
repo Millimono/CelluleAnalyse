@@ -26,3 +26,12 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Résultats d'analyse et gros fichiers
+resultats_celluleanalyse/
+*.czi
+*.bak
+
+# Outil de scan
+scan_projet.txt
+code_projet.txt

@@ -7,13 +7,22 @@ import styles from "./ImageViewer.module.css";
 
 const CANAUX = ["composite", "adn", "acetylation", "polyglutamylation"];
 
-export default function ImageViewer({ imageAnalyse }) {
+
+export default function ImageViewer({ imageAnalyse, noyaux, onChangerClasse, enCours }) {
+
   const { activeFile, activeChannel, activeZ, setActiveZ, setTotalZ, groups, activeGroup } = useApp();
 
   const [chargement,  setChargement]  = useState(false);
   const [progression, setProgression] = useState(0);
   const [error,       setError]       = useState(null);
   const [modeAnalyse, setModeAnalyse] = useState(false);
+
+
+
+  const imgRef    = useRef(null);
+  const canvasRef = useRef(null);
+  const [menu, setMenu] = useState(null);   // { noyau, left, top }
+
 
   const imageCache  = useRef({});
   const totalImages = useRef(0);
@@ -29,7 +38,44 @@ export default function ImageViewer({ imageAnalyse }) {
   // Quand une image analysée arrive → switcher en mode analyse
   useEffect(() => {
     if (imageAnalyse) setModeAnalyse(true);
+    setMenu(null);
   }, [imageAnalyse]);
+
+  // Clic sur l'image analysée → trouver le noyau et ouvrir le menu
+  const clicActif = modeAnalyse && !!imageAnalyse && (noyaux?.length ?? 0) > 0;
+
+  const handleClicImage = (e) => {
+    if (!clicActif || enCours) return;
+    const img  = imgRef.current;
+    const rect = img.getBoundingClientRect();
+    // pixels affichés -> pixels de l'image d'origine
+    const x = (e.clientX - rect.left) * img.naturalWidth  / rect.width;
+    const y = (e.clientY - rect.top)  * img.naturalHeight / rect.height;
+
+    const candidats = noyaux.filter((n) => {
+      const [x1, y1, x2, y2] = n.bbox;
+      return x >= x1 && x <= x2 && y >= y1 && y <= y2;
+    });
+    if (candidats.length === 0) { setMenu(null); return; }
+
+    // si plusieurs boîtes se chevauchent : la plus petite
+    const aire   = (n) => (n.bbox[2] - n.bbox[0]) * (n.bbox[3] - n.bbox[1]);
+    const noyau  = candidats.reduce((a, b) => (aire(a) <= aire(b) ? a : b));
+    const canvas = canvasRef.current.getBoundingClientRect();
+    setMenu({
+      noyau,
+      left: Math.max(0, Math.min(e.clientX - canvas.left, canvas.width  - 180)),
+      top:  Math.max(0, Math.min(e.clientY - canvas.top,  canvas.height - 150)),
+    });
+  };
+
+  const choisirClasse = (classe) => {
+    if (menu && classe !== menu.noyau.classe) onChangerClasse?.(menu.noyau.id, classe);
+    setMenu(null);
+  };
+
+
+
 
   const fetchEtCacher = useCallback(async (canal, z) => {
     const cle = `${canal}_z${z}`;
@@ -139,7 +185,8 @@ export default function ImageViewer({ imageAnalyse }) {
         </div>
       </div>
 
-      <div className={styles.canvas}>
+      <div className={styles.canvas} ref={canvasRef}>
+
         {chargement && (
           <div className={styles.overlay}>
             <div className={styles.spinner} />
@@ -147,8 +194,36 @@ export default function ImageViewer({ imageAnalyse }) {
           </div>
         )}
         {error && <div className={styles.error}>{error}</div>}
+
+          {menu && (
+          <div className={styles.menu} style={{ left: menu.left, top: menu.top }}>
+            <div className={styles.menuTitre}>
+              Noyau #{menu.noyau.id}
+              <button className={styles.menuFermer} onClick={() => setMenu(null)}>✕</button>
+            </div>
+            {["interphase", "mitose", "inconnu"].map((c) => (
+              <button
+                key={c}
+                className={`${styles.menuItem} ${c === menu.noyau.classe ? styles.menuActif : ""}`}
+                onClick={() => choisirClasse(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
+
         {imageB64 && !error ? (
-          <img src={`data:image/png;base64,${imageB64}`} alt="Image" className={styles.image} />
+          <img
+            ref={imgRef}
+            src={`data:image/png;base64,${imageB64}`}
+            alt="Image"
+            className={styles.image}
+            style={{ cursor: clicActif ? "pointer" : "default" }}
+            onClick={handleClicImage}
+          />
+
         ) : !chargement && !error && (
           <div className={styles.empty}>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

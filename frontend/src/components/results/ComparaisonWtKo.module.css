@@ -1,0 +1,234 @@
+.container {
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Résumé groupes */
+.groupeResume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.groupeCard {
+  flex: 1;
+  background: var(--surface-1);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupeLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-accent);
+}
+
+.groupeValue {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.groupeDetail {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.vs {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Tableau */
+.card {
+  background: var(--surface-1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.cardTitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 10px;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.table th {
+  text-align: left;
+  padding: 5px 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+  border-bottom: 0.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 5px 8px;
+  color: var(--text-primary);
+  border-bottom: 0.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.rowSig {
+  background: var(--bg-accent);
+}
+
+.rowSig td {
+  color: var(--text-accent);
+}
+
+.metriqueLabel {
+  font-weight: 500;
+}
+
+.pSig {
+  color: var(--text-success) !important;
+  font-weight: 500;
+}
+
+.badgeSig {
+  font-size: 10px;
+  background: var(--bg-success);
+  color: var(--text-success);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.badgeNs {
+  font-size: 10px;
+  background: var(--surface-0);
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.note {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin: 8px 0 0;
+  font-style: italic;
+}
+
+/* Boxplots */
+.boxplotGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.boxplotItem {
+  background: var(--surface-0);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+.boxplotTitle {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+
+.boxplotBars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boxplotGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.boxplotLabel {
+  font-size: 10px;
+  color: var(--text-muted);
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.barContainer {
+  flex: 1;
+  background: var(--surface-1);
+  border-radius: 3px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.barWT {
+  height: 100%;
+  background: #378add;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.barKO {
+  height: 100%;
+  background: #ff4444;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.boxplotVal {
+  font-size: 10px;
+  color: var(--text-primary);
+  min-width: 40px;
+  text-align: right;
+}
+
+.boxplotSig {
+  font-size: 10px;
+  color: var(--text-success);
+  margin: 4px 0 0;
+  font-style: italic;
+}
+
+/* États */
+.loading {
+  font-size: 12px;
+  color: var(--text-accent);
+  text-align: center;
+  padding: 8px;
+}
+
+.error {
+  font-size: 12px;
+  color: var(--text-danger);
+  background: var(--bg-danger);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import { detecterNoyaux } from "../../api/api_analyse";
 import styles from "./MethodSelector.module.css";
+import { analyserBatch, chargerEnregistres } from "../../api/api_batch";
 
 const DETECTION_METHODS = [
   { id: "threshold", label: "Seuillage (Otsu)" },
@@ -21,53 +22,88 @@ const ANALYSES = [
   { id: "morpho",    label: "Morphologie fuseau",     desc: "Forme, taille, orientation",             available: false },
 ];
 
-export default function MethodSelector({ onResultat }) {
+export default function MethodSelector({ onResultat, onResultatBatch }) {
   const { methods, setMethods, activeFile, activeGroup, groups, setMetrics, setPipelineStatus } = useApp();
 
   const [scope,            setScope]            = useState("fichier");
   const [selectedGroups,   setSelectedGroups]   = useState({ WT: false, KO: false });
-  const [selectedAnalyses, setSelectedAnalyses] = useState({ comptage: true, intensite: false, morpho: false });
+  const [selectedAnalyses, setSelectedAnalyses] = useState({ comptage: true, intensite: true, morpho: false });
   const [loading,          setLoading]          = useState(false);
   const [error,            setError]            = useState(null);
+  const [reanalyser, setReanalyser]             = useState(false);
 
   const toggleGroupe  = (name) => setSelectedGroups((p) => ({ ...p, [name]: !p[name] }));
   const toggleAnalyse = (id)   => setSelectedAnalyses((p) => ({ ...p, [id]: !p[id] }));
   const updateMethod  = (k, v) => setMethods((p) => ({ ...p, [k]: v }));
 
-  const handleLancer = async () => {
-    if (!activeFile && scope === "fichier") {
-      setError("Aucun fichier sélectionné !");
-      return;
-    }
 
+  const handleLancer = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      // ── Comptage des cellules ──────────────────────────
-      if (selectedAnalyses.comptage) {
+      // ── Mode fichier unique ──────────────────────────────
+      if (scope === "fichier") {
+        if (!activeFile) { setError("Aucun fichier sélectionné !"); return; }
+
         setPipelineStatus((p) => ({ ...p, noyaux: "running" }));
+        const resultat = await detecterNoyaux({ methode: methods.detection, reanalyser }) ;
 
-        const resultat = await detecterNoyaux({
-          methode:    methods.detection,
-          projection: "max",
-        });
-
-        // Mettre à jour les métriques
         setMetrics({
           totalCells:    resultat.total,
           mitosis:       resultat.mitose,
           inconnu:       resultat.inconnu,
-          mitosisPct:    resultat.total > 0
-            ? Math.round((resultat.mitose / resultat.total) * 100)
-            : 0,
+          mitosisPct:    resultat.total > 0 ? Math.round((resultat.mitose / resultat.total) * 100) : 0,
           filesAnalyzed: 1,
         });
 
         setPipelineStatus((p) => ({ ...p, noyaux: "done", classification: "done" }));
-
-        // Envoyer l'image annotée au visualiseur
         if (onResultat) onResultat(resultat);
+
+      // ── Mode batch (groupes) ─────────────────────────────
+      } else {
+        const groupesChoisis = Object.entries(selectedGroups)
+          .filter(([, v]) => v)
+          .map(([k]) => k);
+
+        if (groupesChoisis.length === 0) {
+          setError("Sélectionnez au moins un groupe (WT ou KO) !");
+          return;
+        }
+
+        setPipelineStatus((p) => ({ ...p, noyaux: "running" }));
+
+        // Analyser chaque groupe sélectionné
+        for (const groupe of groupesChoisis) {
+          const fichiers = groups[groupe]?.fichiers?.map(f => f.chemin) ?? [];
+          // const fichiers = groups[groupe]?.fichiers?.map(f => f.chemin).filter(Boolean) ?? [];
+          // console.log("Fichiers pour", groupe, fichiers);
+
+          if (fichiers.length === 0) {
+            setError(`Aucun fichier chargé pour le groupe ${groupe}`);
+            continue;
+          }
+
+          const config = { methode: methods.detection, reanalyser };
+          let resultat = null;
+
+          // Résultats déjà enregistrés pour tous les fichiers ? -> affichage immédiat,
+          // les images annotées sont dessinées à la demande
+          if (!reanalyser) {
+            try {
+              const rapide = await chargerEnregistres(fichiers, config);
+              if (rapide.fichiers_erreur === 0) resultat = rapide;
+            } catch { /* on retombe sur l'analyse complète */ }
+          }
+          // Sinon : analyse (détecte seulement ce qui n'est pas enregistré)
+          if (!resultat) resultat = await analyserBatch(fichiers, config);
+
+          if (onResultatBatch) onResultatBatch(resultat);
+
+
+        }
+
+        setPipelineStatus((p) => ({ ...p, noyaux: "done", classification: "done" }));
       }
 
     } catch (err) {
@@ -101,8 +137,12 @@ export default function MethodSelector({ onResultat }) {
               <div className={styles.groupeChecks}>
                 {Object.keys(groups).map((name) => (
                   <label key={name} className={styles.groupeCheck}>
-                    <input type="checkbox" checked={selectedGroups[name] ?? false}
-                      onChange={() => toggleGroupe(name)} disabled={scope !== "groupes"} />
+                    <input
+                      type="checkbox"
+                      checked={selectedGroups[name] ?? false}
+                      onChange={() => toggleGroupe(name)}
+                      disabled={scope !== "groupes"}
+                    />
                     {name} ({groups[name].files.length})
                   </label>
                 ))}
@@ -151,14 +191,25 @@ export default function MethodSelector({ onResultat }) {
         </div>
       </div>
 
+
+      <label className={styles.analyseOption}>
+        <input type="checkbox" checked={reanalyser} onChange={(e) => setReanalyser(e.target.checked)} />
+        <div>
+          <p className={styles.optionTitle}>Ré-analyser</p>
+          <p className={styles.optionDesc}>
+            Ignorer les résultats enregistrés (les corrections déjà faites sont gardées en copie .bak)
+          </p>
+        </div>
+      </label>
+
+
       {error && <div className={styles.error}>{error}</div>}
 
-      <button
-        className={`${styles.runBtn} primary`}
-        onClick={handleLancer}
-        disabled={loading}
-      >
-        {loading ? "Analyse en cours..." : "Lancer l'analyse"}
+      <button className={`${styles.runBtn} primary`} onClick={handleLancer} disabled={loading}>
+        {loading
+          ? scope === "groupes" ? "Analyse batch en cours..." : "Analyse en cours..."
+          : "Lancer l'analyse"
+        }
       </button>
     </div>
   );

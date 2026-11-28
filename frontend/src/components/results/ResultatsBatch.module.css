@@ -1,0 +1,267 @@
+.container {
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.badges {
+  display: flex;
+  gap: 6px;
+}
+
+.badgeOk {
+  font-size: 11px;
+  background: var(--bg-success);
+  color: var(--text-success);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.badgeErr {
+  font-size: 11px;
+  background: var(--bg-danger);
+  color: var(--text-danger);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* Onglets */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 0.5px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.tab {
+  font-size: 13px;
+  padding: 5px 14px;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+}
+
+.tabActive {
+  background: var(--bg-accent);
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+}
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Grilles */
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid2inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+/* Metric card */
+.metricCard {
+  background: var(--surface-1);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.metricValue {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Card */
+.card {
+  background: var(--surface-1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.cardTitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 10px;
+}
+
+/* Tableau */
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.table th {
+  text-align: left;
+  padding: 5px 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+  border-bottom: 0.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 5px 8px;
+  color: var(--text-primary);
+  border-bottom: 0.5px solid var(--border);
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.row {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.row:hover td {
+  background: var(--surface-0);
+}
+
+.fichierName {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Navigation par fichier */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navBtn {
+  font-size: 16px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+}
+
+.navBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.navSelect {
+  flex: 1;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  border: 0.5px solid var(--border);
+  background: var(--surface-0);
+  color: var(--text-primary);
+}
+
+.navCount {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Image */
+.imageBox {
+  background: #000;
+  border-radius: var(--radius);
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.noImage {
+  font-size: 12px;
+  color: #444;
+}
+
+/* Comptage */
+.comptage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Couleurs */
+.green   { color: #00ff88; }
+.red     { color: #ff4444; }
+.yellow  { color: #ffff00; }
+.magenta { color: #ff44ff; }
+
+.erreur {
+  font-size: 12px;
+  color: var(--text-danger);
+  background: var(--bg-danger);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+}
+
+.empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 8px;
+}
+
+.exportBar { display: flex; gap: 6px; }
+.exportBar button { font-size: 12px; padding: 4px 10px; }
+.statut { font-size: 11px; color: var(--text-muted); }
