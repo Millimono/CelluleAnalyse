@@ -11,6 +11,10 @@ The frontend provides an interactive dashboard for:
 - Displaying detection results overlaid on images
 - Monitoring pipeline progress in real time
 
+- Correcting nucleus classification (click on the image or in the table)
+- Analyzing a whole group and comparing WT vs KO
+- Exporting results to CSV
+
 ## Architecture
 
 ```
@@ -29,7 +33,9 @@ frontend/src/
 ├── api/
 │   ├── api_chargement.js          # scannerDossier()
 │   ├── api_visualisation.js       # chargerFichier(), getImage()
-│   └── api_analyse.js             # detecterNoyaux()
+│   ├── api_analyse.js             # detecterNoyaux()
+│   ├── api_batch.js
+│   └── api_stats.js
 │
 └── components/
     ├── layout/
@@ -55,11 +61,27 @@ frontend/src/
     ├── files/
     │   └── FileList.jsx           # File list for active group
     │
-    └── analysis/
-        └── MethodSelector.jsx     # Scope + analyses + method config + launch button
+    ├── analysis/
+    │   └── MethodSelector.jsx     # Scope + analyses + method config + launch button
+    ├── results/
+    │   ├── ResultatsAnalyse.jsx   # Single-file results, correction table, CSV export
+    │   ├── ResultatsBatch.jsx     # Group results
+    │   ├── ImageCorrigeable.jsx   # Annotated image with click-to-correct
+    │   └── ComparaisonWtKo.jsx    # WT vs KO statistical comparison
+    └──
+
+├── utils/
+│   ├── agregats.js                # Recompute counts after corrections
+│   └── exportCsv.js               # CSV export (nuclei, spindles)
+
+
 ```
 
 ## Key Design Decisions
+
+### Version number
+The version displayed in the header is written in `Header.jsx`. Update it at each release,
+together with `CHANGELOG.md`.
 
 ### Global State — Context API
 All shared state lives in `AppContext.jsx`:

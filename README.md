@@ -2,7 +2,7 @@
 
 A modular, containerized web platform for automated fluorescence microscopy image analysis.
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11-green)
 ![React](https://img.shields.io/badge/react-18-61dafb)
 ![FastAPI](https://img.shields.io/badge/fastapi-0.128-009688)
@@ -15,12 +15,16 @@ A modular, containerized web platform for automated fluorescence microscopy imag
 
 **CelluleAnalyse** is a production-ready web platform for automated analysis of fluorescence microscopy images (`.nd2`, `.czi`, `.tiff`). It provides a complete pipeline from image loading to statistical reporting, with a modular architecture that supports multiple detection methods — from classical thresholding to deep learning.
 
+
 | Feature | Description | Status |
 |---------|-------------|--------|
 | 🔵 Nucleus detection | Automated detection from DAPI/DNA channel | ✅ Stable |
 | 🔬 Cell classification | Interphase vs mitosis classification | ✅ Stable |
+| ✏️ Manual correction | Correct a class by clicking on the image or in the table (single and group analysis) | ✅ Stable |
 | 📊 Fluorescence measurement | Intensity quantification in mitotic spindles | ✅ Stable |
-| 📈 Group comparison | Statistical comparison between two conditions | 🔄 In development |
+| 📁 Group analysis | Analyze all files of a group in one run | ✅ Stable |
+| 💾 Saved results & export | Automatic JSON per image linked to the source file, CSV export | ✅ Stable |
+| 📈 Group comparison | WT vs KO statistical comparison (Mann-Whitney, t-test) | ✅ Stable |
 | 🧠 ML/DL detection | Cellpose, StarDist integration | 🔄 In development |
 
 ---
@@ -45,9 +49,9 @@ Download only these 3 files from the [`deploy/`](https://github.com/Millimono/Ce
 
 | File | For |
 |------|-----|
-| [`docker-compose.yml`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.2.0/docker-compose.yml) | All OS |
-| [`lancer.bat`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.2.0/lancer.bat) | Windows only |
-| [`lancer.sh`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.2.0/lancer.sh) | Mac / Linux only |
+| [`docker-compose.yml`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.3.0/docker-compose.yml) | All OS |
+| [`lancer.bat`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.3.0/lancer.bat) | Windows only |
+| [`lancer.sh`](https://github.com/Millimono/CelluleAnalyse/blob/main/deploy/v0.3.0/lancer.sh) | Mac / Linux only |
 
 Put all 3 files in the **same folder**.
 
@@ -93,7 +97,9 @@ The app will:
 2. Click **"Load KO folder"** → enter the full path to your second group
 3. Click on any file to visualize it
 4. Navigate channels and Z-planes
-5. Launch analysis from the **Analysis panel**
+5. Launch analysis from the **Analysis panel** (current file or whole group)
+6. Correct a classification by clicking on the nucleus in the image or in the table
+7. Export the results to CSV. Results are saved automatically and reloaded the next time you launch the analysis
 
 ---
 
@@ -108,8 +114,8 @@ The application is available as pre-built Docker images:
 
 Pull manually if needed:
 ```bash
-docker pull smill/celluleanalyse-backend:v0.2.0
-docker pull smill/celluleanalyse-frontend:v0.2.0
+docker pull smill/celluleanalyse-backend:v0.3.0
+docker pull smill/celluleanalyse-frontend:v0.3.0
 ```
 
 ---
@@ -131,8 +137,12 @@ CelluleAnalyse/
 │   │   ├── routes_chargement.py      # File loading routes
 │   │   ├── routes_visualisation.py   # Image rendering routes
 │   │   ├── routes_analyse.py         # Analysis routes
+│   │   ├── routes_batch.py           # Group (batch) analysis routes
+│   │   ├── routes_stats.py           # WT vs KO comparison routes
 │   │   └── routes_rapport.py         # Report generation (coming soon)
 │   ├── modules/
+│   │   ├── stockage/
+│   │   │   └── resultats_store.py    # Per-image JSON results (save, reload, corrections)
 │   │   ├── chargement/
 │   │   │   ├── loader_nd2.py         # Nikon .nd2 reader
 │   │   │   ├── loader_czi.py         # Zeiss .czi reader (coming soon)
@@ -162,7 +172,8 @@ CelluleAnalyse/
 │
 ├── frontend/                         # React frontend
 │   └── src/
-│       ├── components/
+│       ├── utils/                    # Aggregation and CSV export helpers
+│       ├── components/ results/ (correction, group results, WT vs KO comparison)
 │       │   ├── layout/               # Header, Sidebar, MainContent
 │       │   ├── groups/               # Group loader and file list
 │       │   ├── pipeline/             # Pipeline status tracker
@@ -179,7 +190,11 @@ CelluleAnalyse/
 │   │   ├── docker-compose.yml
 │   │   ├── lancer.bat
 │   │   └── lancer.sh
-│   └── v0.2.0/                       # Version 0.2.0 (latest)
+│   ├── v0.2.0/                       # Version 0.2.0
+│   │    ├── docker-compose.yml
+│   │    ├── lancer.bat
+│   │    └── lancer.sh
+│   └── v0.3.0/                       # Version 0.3.0 (latest)
 │       ├── docker-compose.yml
 │       ├── lancer.bat
 │       └── lancer.sh
@@ -286,7 +301,7 @@ This platform was developed for the analysis of fluorescence microscopy images c
 3. Classify cells: interphase (round nucleus) vs mitosis (irregular shape)
 4. Measure fluorescence intensity in channels 1 & 2 within mitotic spindles
 5. Compare WT vs MAP6 KO — statistical report
-
+6. Correct classifications manually; results are saved per image and exported to CSV
 ---
 
 ## 📚 Documentation
